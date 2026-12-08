@@ -1,0 +1,122 @@
+--- a/src/bindings/libevdev.rs
++++ b/src/bindings/libevdev.rs
+@@ -58,10 +58,10 @@
+ }
+ #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+ const _: () = {
+-    ["Size of timeval"][::std::mem::size_of::<timeval>() - 16usize];
+-    ["Alignment of timeval"][::std::mem::align_of::<timeval>() - 8usize];
++    ["Size of timeval"][::std::mem::size_of::<timeval>() - 8usize];
++    ["Alignment of timeval"][::std::mem::align_of::<timeval>() - 4usize];
+     ["Offset of field: timeval::tv_sec"][::std::mem::offset_of!(timeval, tv_sec) - 0usize];
+-    ["Offset of field: timeval::tv_usec"][::std::mem::offset_of!(timeval, tv_usec) - 8usize];
++    ["Offset of field: timeval::tv_usec"][::std::mem::offset_of!(timeval, tv_usec) - 4usize];
+ };
+ pub type __u16 = ::std::os::raw::c_ushort;
+ pub type __s32 = ::std::os::raw::c_int;
+@@ -75,12 +75,12 @@
+ }
+ #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+ const _: () = {
+-    ["Size of input_event"][::std::mem::size_of::<input_event>() - 24usize];
+-    ["Alignment of input_event"][::std::mem::align_of::<input_event>() - 8usize];
++    ["Size of input_event"][::std::mem::size_of::<input_event>() - 16usize];
++    ["Alignment of input_event"][::std::mem::align_of::<input_event>() - 4usize];
+     ["Offset of field: input_event::time"][::std::mem::offset_of!(input_event, time) - 0usize];
+-    ["Offset of field: input_event::type_"][::std::mem::offset_of!(input_event, type_) - 16usize];
+-    ["Offset of field: input_event::code"][::std::mem::offset_of!(input_event, code) - 18usize];
+-    ["Offset of field: input_event::value"][::std::mem::offset_of!(input_event, value) - 20usize];
++    ["Offset of field: input_event::type_"][::std::mem::offset_of!(input_event, type_) - 8usize];
++    ["Offset of field: input_event::code"][::std::mem::offset_of!(input_event, code) - 10usize];
++    ["Offset of field: input_event::value"][::std::mem::offset_of!(input_event, value) - 12usize];
+ };
+ #[repr(C)]
+ #[derive(Debug, Copy, Clone)]
+@@ -107,7 +107,6 @@
+     ["Offset of field: input_absinfo::resolution"]
+         [::std::mem::offset_of!(input_absinfo, resolution) - 20usize];
+ };
+-pub type va_list = __builtin_va_list;
+ #[repr(C)]
+ #[derive(Debug, Copy, Clone)]
+ pub struct libevdev {
+@@ -130,53 +129,6 @@
+ unsafe extern "C" {
+     pub fn libevdev_free(dev: *mut libevdev);
+ }
+-pub const libevdev_log_priority_LIBEVDEV_LOG_ERROR: libevdev_log_priority = 10;
+-pub const libevdev_log_priority_LIBEVDEV_LOG_INFO: libevdev_log_priority = 20;
+-pub const libevdev_log_priority_LIBEVDEV_LOG_DEBUG: libevdev_log_priority = 30;
+-pub type libevdev_log_priority = ::std::os::raw::c_uint;
+-pub type libevdev_log_func_t = ::std::option::Option<
+-    unsafe extern "C" fn(
+-        priority: libevdev_log_priority,
+-        data: *mut ::std::os::raw::c_void,
+-        file: *const ::std::os::raw::c_char,
+-        line: ::std::os::raw::c_int,
+-        func: *const ::std::os::raw::c_char,
+-        format: *const ::std::os::raw::c_char,
+-        args: *mut __va_list_tag,
+-    ),
+->;
+-unsafe extern "C" {
+-    pub fn libevdev_set_log_function(
+-        logfunc: libevdev_log_func_t,
+-        data: *mut ::std::os::raw::c_void,
+-    );
+-}
+-unsafe extern "C" {
+-    pub fn libevdev_set_log_priority(priority: libevdev_log_priority);
+-}
+-unsafe extern "C" {
+-    pub fn libevdev_get_log_priority() -> libevdev_log_priority;
+-}
+-pub type libevdev_device_log_func_t = ::std::option::Option<
+-    unsafe extern "C" fn(
+-        dev: *const libevdev,
+-        priority: libevdev_log_priority,
+-        data: *mut ::std::os::raw::c_void,
+-        file: *const ::std::os::raw::c_char,
+-        line: ::std::os::raw::c_int,
+-        func: *const ::std::os::raw::c_char,
+-        format: *const ::std::os::raw::c_char,
+-        args: *mut __va_list_tag,
+-    ),
+->;
+-unsafe extern "C" {
+-    pub fn libevdev_set_device_log_function(
+-        dev: *mut libevdev,
+-        logfunc: libevdev_device_log_func_t,
+-        priority: libevdev_log_priority,
+-        data: *mut ::std::os::raw::c_void,
+-    );
+-}
+ pub const libevdev_grab_mode_LIBEVDEV_GRAB: libevdev_grab_mode = 3;
+ pub const libevdev_grab_mode_LIBEVDEV_UNGRAB: libevdev_grab_mode = 4;
+ pub type libevdev_grab_mode = ::std::os::raw::c_uint;
+@@ -623,25 +575,3 @@
+         value: ::std::os::raw::c_int,
+     ) -> ::std::os::raw::c_int;
+ }
+-pub type __builtin_va_list = [__va_list_tag; 1usize];
+-#[repr(C)]
+-#[derive(Debug, Copy, Clone)]
+-pub struct __va_list_tag {
+-    pub gp_offset: ::std::os::raw::c_uint,
+-    pub fp_offset: ::std::os::raw::c_uint,
+-    pub overflow_arg_area: *mut ::std::os::raw::c_void,
+-    pub reg_save_area: *mut ::std::os::raw::c_void,
+-}
+-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+-const _: () = {
+-    ["Size of __va_list_tag"][::std::mem::size_of::<__va_list_tag>() - 24usize];
+-    ["Alignment of __va_list_tag"][::std::mem::align_of::<__va_list_tag>() - 8usize];
+-    ["Offset of field: __va_list_tag::gp_offset"]
+-        [::std::mem::offset_of!(__va_list_tag, gp_offset) - 0usize];
+-    ["Offset of field: __va_list_tag::fp_offset"]
+-        [::std::mem::offset_of!(__va_list_tag, fp_offset) - 4usize];
+-    ["Offset of field: __va_list_tag::overflow_arg_area"]
+-        [::std::mem::offset_of!(__va_list_tag, overflow_arg_area) - 8usize];
+-    ["Offset of field: __va_list_tag::reg_save_area"]
+-        [::std::mem::offset_of!(__va_list_tag, reg_save_area) - 16usize];
+-};

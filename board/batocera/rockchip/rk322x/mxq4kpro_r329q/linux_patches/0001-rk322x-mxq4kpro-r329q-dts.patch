@@ -1,0 +1,458 @@
+--- a/arch/arm/boot/dts/rockchip/rk322x.dtsi
++++ b/arch/arm/boot/dts/rockchip/rk322x.dtsi
+@@ -761,7 +761,11 @@
+ 		clock-names = "biu", "ciu", "ciu-drive", "ciu-sample";
+ 		fifo-depth = <0x100>;
+ 		pinctrl-names = "default";
++		bus-width = <4>;
++		max-frequency = <50000000>;
+ 		pinctrl-0 = <&sdmmc_clk &sdmmc_cmd &sdmmc_bus4>;
++		resets = <&cru SRST_SDMMC>;
++		reset-names = "reset";
+ 		status = "disabled";
+ 	};
+ 
+--- /dev/null
++++ b/arch/arm/boot/dts/rockchip/rk322x-box-r329q-minimal.dtsi
+@@ -0,0 +1,403 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++
++#include <dt-bindings/input/input.h>
++#include "rk322x.dtsi"
++
++/ {
++
++	aliases {
++		mmc0 = &sdmmc;
++		mmc2 = &sdio;
++		mmc1 = &emmc;
++	};
++
++	dc_12v: dc-12v-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "dc_12v";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <12000000>;
++		regulator-max-microvolt = <12000000>;
++	};
++
++	ext_gmac: ext_gmac {
++		compatible = "fixed-clock";
++		clock-frequency = <125000000>;
++		clock-output-names = "ext_gmac";
++		#clock-cells = <0>;
++	};
++
++	ir_receiver: ir-receiver {
++		compatible = "rockchip-ir-receiver";
++		reg = <0x110b0030 0x10>;
++		gpios = <&gpio1 RK_PB3 GPIO_ACTIVE_LOW>;
++		clocks = <&cru PCLK_PWM>;
++		interrupts = <GIC_SPI 50 IRQ_TYPE_LEVEL_HIGH>;
++		pinctrl-names = "default", "suspend";
++		pinctrl-0 = <&ir_int>;
++		pinctrl-1 = <&pwm3_pin>;
++		pwm-id = <3>;
++		shutdown-is-virtual-poweroff;
++		status = "okay";
++	};
++
++	memory@60000000 {
++		device_type = "memory";
++		reg = <0x60000000 0x40000000>;
++	};
++
++	sdio_pwrseq: sdio-pwrseq {
++		compatible = "mmc-pwrseq-simple";
++		/*pinctrl-names = "default";
++		pinctrl-0 = <&wifi_enable_h>;*/
++		post-power-on-delay-ms = <100>;
++		power-off-delay-us = <100000>;
++		reset-gpios = <&gpio2 RK_PD2 GPIO_ACTIVE_LOW>,
++			      <&gpio2 RK_PD5 GPIO_ACTIVE_LOW>,
++			      <&gpio2 RK_PD3 GPIO_ACTIVE_LOW>;
++	};
++
++	vcc_sys: vcc-sys-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc_sys";
++		regulator-always-on;
++		regulator-boot-on;
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++	};
++
++	vcc_host: vcc-host-regulator {
++		compatible = "regulator-fixed";
++		enable-active-high;
++		gpio = <&gpio3 RK_PC4 GPIO_ACTIVE_HIGH>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&host_vbus_drv>;
++		regulator-name = "vcc_host";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-always-on;
++		regulator-boot-on;
++		vin-supply = <&vcc_sys>;
++	};
++
++	vccio_1v8: vccio-1v8-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "vccio_1v8";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		regulator-always-on;
++		vin-supply = <&vcc_sys>;
++	};
++
++	vccio_0v9: vccio-0v9-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "vccio_0v9";
++		regulator-min-microvolt = <900000>;
++		regulator-max-microvolt = <900000>;
++		regulator-always-on;
++		vin-supply = <&vcc_sys>;
++	};
++
++	vcc_phy: vcc-phy-regulator {
++		compatible = "regulator-fixed";
++		enable-active-high;
++		regulator-name = "vcc_phy";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		regulator-always-on;
++		regulator-boot-on;
++		vin-supply = <&vccio_1v8>;
++	};
++
++	vccio_3v3: vccio-3v3-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "vccio_3v3";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		regulator-always-on;
++		vin-supply = <&vcc_sys>;
++	};
++
++	vdd_arm: vdd-arm-regulator {
++		compatible = "pwm-regulator";
++		pwms = <&pwm1 0 25000 1>;
++		pwm-supply = <&vcc_sys>;
++		regulator-name = "vdd_arm";
++		regulator-min-microvolt = <950000>;
++		regulator-max-microvolt = <1400000>;
++		regulator-ramp-delay = <4000>;
++		regulator-always-on;
++		regulator-boot-on;
++	};
++
++	vdd_hdmi_phy: vdd-hdmi-phy-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "hack_to_enable_some_hdmi_connector";
++		gpio = <&gpio2 RK_PB3 GPIO_ACTIVE_LOW>;
++		pinctrl-0 = <&hdmi_phy_enable>;
++		pinctrl-names = "default";
++		regulator-always-on;
++		regulator-boot-on;
++		vin-supply = <&vcc_sys>;
++	};
++
++	vdd_log: vdd-log-regulator {
++		compatible = "pwm-regulator";
++		pwms = <&pwm2 0 25000 1>;
++		pwm-supply = <&vcc_sys>;
++		regulator-name = "vdd_log";
++		regulator-min-microvolt = <1000000>;
++		regulator-max-microvolt = <1300000>;
++		regulator-always-on;
++		regulator-boot-on;
++	};
++
++};
++
++&cpu0 {
++	cpu-supply = <&vdd_arm>;
++};
++
++&cpu1 {
++	cpu-supply = <&vdd_arm>;
++};
++
++&cpu2 {
++	cpu-supply = <&vdd_arm>;
++};
++
++&cpu3 {
++	cpu-supply = <&vdd_arm>;
++};
++
++&cpu_alert0 {
++	temperature = <85000>;
++};
++
++&cpu_alert1 {
++	temperature = <95000>;
++};
++
++&cpu_crit {
++	temperature = <105000>;
++};
++
++&cru {
++    assigned-clocks = <&cru PLL_GPLL>, <&cru ARMCLK>,
++		<&cru PLL_CPLL>, <&cru ACLK_PERI>,
++		<&cru HCLK_PERI>, <&cru PCLK_PERI>,
++		<&cru ACLK_CPU>, <&cru HCLK_CPU>,
++		<&cru PCLK_CPU>, <&cru ACLK_VOP>;
++
++    assigned-clock-rates = <1200000000>, <816000000>,
++			    <500000000>, <150000000>,
++			    <150000000>, <75000000>,
++			    <150000000>, <150000000>,
++			    <75000000>, <400000000>;
++};
++
++
++&emmc {
++	/delete-property/ pinctrl-names;
++	/delete-property/ pinctrl-0;
++	/delete-property/ rockchip,default-sample-phase;
++
++	cap-mmc-highspeed;
++	non-removable;
++	status = "okay";
++};
++
++&gmac {
++	assigned-clocks = <&cru SCLK_MAC_SRC>;
++	assigned-clock-rates = <50000000>;
++	clock_in_out = "output";
++	phy-handle = <&phy>;
++	phy-mode = "rmii";
++	phy-supply = <&vcc_phy>;
++	status = "okay";
++
++	mdio {
++		compatible = "snps,dwmac-mdio";
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		phy: ethernet-phy@0 {
++			compatible = "ethernet-phy-id1234.d400",
++			             "ethernet-phy-ieee802.3-c22";
++			reg = <0>;
++			clocks = <&cru SCLK_MAC_PHY>;
++			phy-is-integrated;
++			resets = <&cru SRST_MACPHY>;
++		};
++	};
++};
++
++&gpu {
++	mali-supply = <&vdd_log>;
++	status = "okay";
++};
++
++&hdmi {
++	avdd-0v9-supply = <&vccio_0v9>;
++	avdd-1v8-supply = <&vccio_1v8>;
++	status = "okay";
++};
++
++
++&hdmi_phy {
++	status = "okay";
++};
++
++
++
++
++&io_domains {
++	status = "okay";
++
++	vccio1-supply = <&vccio_3v3>;
++	vccio2-supply = <&vccio_1v8>;
++	vccio4-supply = <&vccio_3v3>;
++};
++
++&pinctrl {
++
++	hdmi-phy {
++		hdmi_phy_enable: hdmi-phy-enable {
++			rockchip,pins = <2 RK_PB3 RK_FUNC_GPIO &pcfg_pull_none>;
++		};
++	};
++
++	ir {
++		ir_int: ir-int {
++			rockchip,pins = <1 RK_PB3 RK_FUNC_GPIO &pcfg_pull_none>;
++		};
++	};
++
++	usb {
++		host_vbus_drv: host-vbus-drv {
++			rockchip,pins = <3 RK_PC4 RK_FUNC_GPIO &pcfg_pull_none>;
++		};
++	};
++
++	sdio-pwrseq {
++		wifi_enable_h: wifi-enable-h {
++			rockchip,pins = <2 RK_PD2 RK_FUNC_GPIO &pcfg_pull_none>;
++		};
++	};
++};
++
++&pwm1 {
++	status = "okay";
++};
++
++&pwm2 {
++	status = "okay";
++};
++
++
++&sdmmc {
++	cap-sd-highspeed;
++	status = "okay";
++	cd-gpios = <&gpio1 RK_PC1 GPIO_ACTIVE_LOW>;
++	cd-debounce-delay-ms = <500>;
++};
++
++
++&tsadc {
++	rockchip,hw-tshut-mode = <0>;
++	rockchip,grf = <&grf>;
++	rockchip,hw-tshut-polarity = <1>;
++	rockchip,hw-tshut-temp = <105000>;
++	
++	/* delete the pinctrl-* properties because, on mainline kernel, they (in particular "default")
++	   change the GPIO configuration of the associated PIN. On most boards that pin is not connected
++	   so it does not do anything, but some other boards (X96-Mini) have that pin connected to
++	   a reset pin of the soc or whatever, thus changing the configuration of the pin at boot 
++	   causes them to bootloop.
++	   We don't really need these ones though, because since hw-tshut-mode is set to 0, the CRU
++	   unit of the SoC does the reboot*/
++
++	/delete-property/ pinctrl-names;
++	/delete-property/ pinctrl-0;
++	/delete-property/ pinctrl-1;
++	/delete-property/ pinctrl-2;
++
++	status = "okay";
++};
++
++&u2phy0 {
++	status = "okay";
++
++	u2phy0_host: host-port {
++		phy-supply = <&vcc_host>;
++		status = "okay";
++	};
++
++	u2phy0_otg: otg-port {
++		phy-supply = <&vcc_host>;
++		status = "okay";
++	};
++};
++
++&u2phy1 {
++	status = "okay";
++
++	u2phy1_host: host-port {
++		phy-supply = <&vcc_host>;
++		status = "okay";
++	};
++
++	u2phy1_otg: otg-port {
++		phy-supply = <&vcc_host>;
++		status = "okay";
++	};
++};
++
++
++&uart2 {
++	dmas = <&pdma 6>, <&pdma 7>;
++	dma-names = "tx", "rx";
++	status = "okay";
++};
++
++&usb_host0_ehci {
++	status = "okay";
++};
++
++&usb_host0_ohci {
++	status = "okay";
++};
++
++&usb_host1_ehci {
++	status = "okay";
++};
++
++&usb_host1_ohci {
++	status = "okay";
++};
++
++&usb_host2_ehci {
++	status = "okay";
++};
++
++&usb_host2_ohci {
++	status = "okay";
++};
++
++&usb_otg {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&vdec {
++		assigned-clocks = <&cru SCLK_VDEC_CABAC>, <&cru SCLK_VDEC_CORE>, <&cru ACLK_RKVDEC>;
++		assigned-clock-rates = <300000000>, <300000000>, <300000000>;
++};
++
++&vop {
++	status = "okay";
++};
++
++&vop_mmu {
++	status = "okay";
++};
+--- /dev/null
++++ b/arch/arm/boot/dts/rockchip/rk322x-box-mxq4kpro_r329q.dts
+@@ -0,0 +1,25 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++
++/dts-v1/;
++#include "rk322x-box-r329q-minimal.dtsi"
++
++/ {
++	model = "RK3228 MXQ4K with R329q board";
++	compatible = "rockchip,rk322x-box-mxq4k_r329q", "rockchip,rk3228";
++
++	leds {
++		compatible = "gpio-leds";
++
++		blue_led {
++			gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_LOW>;
++			default-state = "on";
++		};
++
++		red_led {
++			gpios = <&gpio1 RK_PA7 GPIO_ACTIVE_LOW>;
++			default-state = "off";
++			linux,default-trigger = "rc-feedback";
++			enable-state-shutdown;
++		};
++	};
++};
+--- a/arch/arm/boot/dts/rockchip/Makefile
++++ b/arch/arm/boot/dts/rockchip/Makefile
+@@ -20,6 +20,7 @@
+ 	rk3228-evb.dtb \
+ 	rk3229-evb.dtb \
+ 	rk3229-xms6.dtb \
++	rk322x-box-mxq4kpro_r329q.dtb \
+ 	rk3288-evb-act8846.dtb \
+ 	rk3288-evb-rk808.dtb \
+ 	rk3288-firefly-beta.dtb \

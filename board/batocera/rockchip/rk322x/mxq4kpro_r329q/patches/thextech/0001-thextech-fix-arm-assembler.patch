@@ -1,0 +1,19 @@
+--- a/cmake/library_SDLMixerX.cmake
++++ b/cmake/library_SDLMixerX.cmake
+@@ -269,6 +269,8 @@
+ 
+ #message("DEBUG: Audio Codecs CMake: arguments: ${AUDIO_CODECS_BUILD_ARGS}")
+ 
++string(REGEX REPLACE "gcc$" "as" AUDIO_CODECS_ASM_ATT_COMPILER "${CMAKE_C_COMPILER}")
++
+ ExternalProject_Add(
+     AudioCodecs_Local
+     PREFIX ${CMAKE_BINARY_DIR}/external/AudioCodecs
+@@ -278,6 +280,7 @@
+     SOURCE_DIR ${CMAKE_SOURCE_DIR}/3rdparty/AudioCodecs
+     CMAKE_ARGS
+         "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
++        "-DCMAKE_ASM-ATT_COMPILER=${AUDIO_CODECS_ASM_ATT_COMPILER}"
+         "-DCMAKE_INSTALL_PREFIX=${DEPENDENCIES_INSTALL_DIR}"
+         "-DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
+         "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"

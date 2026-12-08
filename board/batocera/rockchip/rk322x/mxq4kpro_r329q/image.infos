@@ -1,0 +1,7 @@
+images:
+  - name: mxq4kpro_r329q
+    family: rk322x
+    hardwares:
+      - name: MXQ4K Pro R329q
+        vendor: (unbranded)
+        type: tvbox
